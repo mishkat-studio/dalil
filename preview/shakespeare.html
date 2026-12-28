@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalil — place page</title>
+<style>
+  :root{--green:#123B31;--cream:#F6F0E2;--gold:#A9651A;--ink:#1d2a26;--card:#fffdf6}
+  *{box-sizing:border-box} body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--cream);color:var(--ink)}
+  header{background:var(--green);color:var(--cream);padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header svg{height:54px;width:auto;flex:none}
+  header h1{margin:0;font-size:30px;line-height:1.1}
+  header p{margin:4px 0 0;opacity:.85;font-size:15px}
+  .lang{margin-inline-start:auto;background:transparent;color:var(--cream);border:1px solid var(--cream);border-radius:999px;padding:7px 16px;cursor:pointer;font:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+  nav{display:flex;gap:8px;padding:16px 0 0;flex-wrap:wrap}
+  nav button{font:inherit;padding:9px 20px;border-radius:999px;border:1.5px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+  nav button.on{background:var(--green);color:var(--cream)}
+  main{padding:18px 0 120px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .item{background:var(--card);border:1px solid #e4d9c3;border-radius:14px;padding:16px}
+  .item h3{margin:0 0 6px;font-size:19px;color:var(--green)}
+  .item p{margin:0 0 12px;font-size:14px;opacity:.8;min-height:34px}
+  .row{display:flex;align-items:center;justify-content:space-between}
+  .price{font-weight:bold;color:var(--gold);font-size:18px}
+  .qty{display:flex;align-items:center;gap:10px}
+  .qty button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--green);background:transparent;color:var(--green);font-size:18px;cursor:pointer;line-height:1}
+  .qty b{min-width:18px;text-align:center}
+  footer{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid #e4d9c3;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  footer .total{font-size:19px;font-weight:bold;color:var(--green)}
+  #wa{margin-inline-start:auto;background:#1faa55;color:#fff;text-decoration:none;font-weight:bold;padding:13px 26px;border-radius:999px}
+  #wa.off{background:#9db3ab;pointer-events:none}
+  #preview{display:none;position:fixed;inset:0;background:rgba(18,59,49,.55);align-items:center;justify-content:center;padding:20px}
+  #preview .box{background:var(--card);border-radius:16px;max-width:460px;width:100%;padding:22px}
+  #preview pre{white-space:pre-wrap;font:inherit;background:var(--cream);border-radius:10px;padding:14px}
+  #preview button{font:inherit;padding:10px 22px;border-radius:999px;border:1.5px solid var(--green);background:var(--green);color:var(--cream);cursor:pointer}
+  .note{font-size:13px;opacity:.75}
+  header img.logo{height:58px;width:auto;max-width:220px;object-fit:contain}
+  .wordmark{font-size:32px;font-weight:bold;letter-spacing:.5px;color:var(--cream);line-height:1.1}
+  .hero{margin:16px 0 0;border-radius:18px;overflow:hidden;aspect-ratio:3/1;background:linear-gradient(135deg,var(--green),#1d5a48 55%,var(--gold))}
+  .hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .item{overflow:hidden;padding:0}
+  .item .body{padding:16px}
+  .item .ph{aspect-ratio:16/10;background:linear-gradient(135deg,var(--green),#1d5a48 60%,var(--gold));display:flex;align-items:center;justify-content:center}
+  .item .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .item .ph span{font-size:44px;color:var(--cream);opacity:.9}
+  .item.flat{grid-template-columns:1fr;padding:14px 16px}
+  .item.flat .body h3{margin:0 0 2px}
+  .item.flat .body p{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <div id="brand"></div>
+  <div><p id="placeSlogan"></p></div>
+  <button class="lang" id="langBtn" type="button"></button>
+</header>
+<div class="wrap">
+<nav id="tabs"></nav>
+<div class="hero" id="hero"></div>
+<main><div class="grid" id="grid"></div>
+<p class="note" id="demoNote"></p></main>
+</div>
+<footer>
+  <span class="total" id="total"></span>
+  <a id="wa" href="#" target="_blank" rel="noopener"></a>
+</footer>
+<div id="preview"><div class="box">
+  <h3 id="previewTitle"></h3><pre id="previewText"></pre>
+  <p class="note" id="previewNote"></p>
+  <button id="previewClose" type="button"></button>
+</div></div>
+
+<script>
+/* ============================================================
+   عدّل هنا بس — EDIT ONLY THIS BLOCK
+   مكان جديد = غيّر القيم دي، والصفحة كلها تتظبط لوحدها.
+   New place = change these values; the whole page follows.
+   ============================================================ */
+const CONFIG = {
+  "defaultLang": "en",
+  "whatsapp": "",
+  "currency": {
+    "en": "",
+    "ar": ""
+  },
+  "logo": "",
+  "listMode": true,
+  "note": {
+    "en": "An early, unofficial preview by Dalil, built from the venue's published information — not the venue's official site and not an endorsement by it. Photos, hours and prices get filled in with you.",
+    "ar": "معاينة أولية غير رسمية من دليل، مبنية على المعلومات المنشورة عن المكان."
+  },
+  "name": {
+    "en": "Shakespeare Clinic",
+    "ar": "Shakespeare Clinic"
+  },
+  "slogan": {
+    "en": "Medical & dental centre — Bedford, UK",
+    "ar": "Medical & dental centre — Bedford, UK"
+  },
+  "hero": "",
+  "sections": [
+    {
+      "id": "services",
+      "image": "",
+      "label": {
+        "en": "Services",
+        "ar": "Services"
+      },
+      "action": {
+        "en": "Enquire on WhatsApp",
+        "ar": "Enquire on WhatsApp"
+      },
+      "items": [
+        {
+          "name": {
+            "en": "Dermatology",
+            "ar": "Dermatology"
+          },
+          "desc": {
+            "en": "Consultant-led dermatology",
+            "ar": "Consultant-led dermatology"
+          },
+          "price": null,
+          "image": ""
+        },
+        {
+          "name": {
+            "en": "Oral surgery & dental implants",
+            "ar": "Oral surgery & dental implants"
+          },
+          "desc": {
+            "en": "Specialist oral surgery",
+            "ar": "Specialist oral surgery"
+          },
+          "price": null,
+          "image": ""
+        },
+        {
+          "name": {
+            "en": "Cosmetic surgery",
+            "ar": "Cosmetic surgery"
+          },
+          "desc": {
+            "en": "Consultant-led cosmetic surgery",
+            "ar": "Consultant-led cosmetic surgery"
+          },
+          "price": null,
+          "image": ""
+        }
+      ]
+    }
+  ]
+};
+
+/* ============ من هنا لتحت مفيش تعديل / no edits below ============ */
+
+const T = {
+  total:  { en: "Total", ar: "الإجمالي" },
+  note:   { en: "Demo page — names and prices are placeholders until the place's real data is added.",
+            ar: "صفحة ديمو — الأسماء والأسعار توضيحية لحد ما تتحط بيانات المكان الحقيقية." },
+  previewTitle: { en: "Your WhatsApp message", ar: "رسالة الواتساب بتاعتك" },
+  previewNote:  { en: "Preview only: no WhatsApp number is set yet. Add the place's number in CONFIG and this button opens wa.me with the message ready.",
+                  ar: "دي معاينة بس: لسه مفيش رقم واتساب. حط رقم المكان في CONFIG والزرار هيفتح wa.me بالرسالة جاهزة." },
+  close:  { en: "Close", ar: "اقفل" },
+  hello:  { en: "Hello", ar: "أهلًا" },
+  want:   { en: "I would like:", ar: "عايز:" },
+};
+let lang = CONFIG.defaultLang || "en", section = CONFIG.sections[0].id;
+const qty = {}; // "sectionId:index" -> count
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString(lang === "ar" ? "ar-EG" : "en-US") + " " + CONFIG.currency[lang];
+
+function current() { return CONFIG.sections.find(s => s.id === section); }
+function lines() {
+  const out = [];
+  CONFIG.sections.forEach(s => s.items.forEach((it, i) => {
+    const q = qty[s.id + ":" + i] || 0;
+    if (it.price === null || it.price === undefined) return;
+    if (q) out.push({ name: it.name[lang], q, sum: q * it.price });
+  }));
+  return out;
+}
+function message() {
+  const ls = lines();
+  const body = ls.map(l => `• ${l.name} × ${l.q} = ${money(l.sum)}`).join("\n");
+  const total = ls.reduce((a, l) => a + l.sum, 0);
+  return `${T.hello[lang]} ${CONFIG.name[lang]}،\n${T.want[lang]}\n${body}\n${T.total[lang]}: ${money(total)}`;
+}
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = CONFIG.name[lang] + " — Dalil";
+  $("brand").innerHTML = CONFIG.logo
+    ? `<img class="logo" src="${CONFIG.logo}" alt="${CONFIG.name[lang]}">`
+    : `<div class="wordmark">${CONFIG.name[lang]}</div>`;
+  const sec = current();
+  const heroSrc = CONFIG.hero || sec.image || "";
+  $("hero").style.display = (CONFIG.hero === "none") ? "none" : "";
+  $("hero").innerHTML = heroSrc ? `<img src="${heroSrc}" alt="">` : "";
+  $("placeSlogan").textContent = CONFIG.slogan[lang];
+  $("langBtn").textContent = lang === "ar" ? "EN" : "عربي";
+  $("demoNote").textContent = (CONFIG.note && CONFIG.note[lang]) || T.note[lang];
+  $("tabs").innerHTML = CONFIG.sections.map(s =>
+    `<button type="button" data-s="${s.id}" class="${s.id === section ? "on" : ""}">${s.label[lang]}</button>`).join("");
+  document.querySelectorAll("#tabs button").forEach(b =>
+    b.onclick = () => { section = b.dataset.s; render(); });
+  const s = current();
+  $("grid").innerHTML = s.items.map((it, i) => {
+    const q = qty[s.id + ":" + i] || 0;
+    const src = it.image || s.image || "";
+    const ph = src ? `<div class="ph"><img src="${src}" alt="" loading="lazy"></div>`
+                   : `<div class="ph"><span>${it.name[lang].charAt(0)}</span></div>`;
+    const priced = it.price !== null && it.price !== undefined;
+    const phOut = CONFIG.listMode ? "" : ph;
+    return `<div class="item${CONFIG.listMode ? " flat" : ""}">${phOut}<div class="body"><h3>${it.name[lang]}</h3><p>${it.desc[lang]}</p>
+      <div class="row">${priced ? `<span class="price">${money(it.price)}</span>` : `<span class="price"></span>`}
+      ${priced ? `<span class="qty"><button type="button" data-i="${i}" data-d="-1">−</button><b>${q}</b>
+      <button type="button" data-i="${i}" data-d="1">+</button></span>` : ``}</div></div></div>`;
+  }).join("");
+  document.querySelectorAll(".qty button").forEach(b => b.onclick = () => {
+    const k = section + ":" + b.dataset.i;
+    qty[k] = Math.max(0, (qty[k] || 0) + Number(b.dataset.d));
+    render();
+  });
+  const total = lines().reduce((a, l) => a + l.sum, 0);
+  $("total").textContent = total ? T.total[lang] + ": " + money(total) : "";
+  const wa = $("wa");
+  wa.textContent = s.action[lang];
+  const number = (CONFIG.whatsapp || "").replace(/\D/g, "");
+  wa.classList.toggle("off", !lines().length);
+  if (number) {
+    wa.href = "https://wa.me/" + number + "?text=" + encodeURIComponent(message());
+    wa.onclick = null;
+  } else {
+    wa.href = "#";
+    wa.onclick = e => {
+      e.preventDefault();
+      if (!lines().length) return;
+      $("previewTitle").textContent = T.previewTitle[lang];
+      $("previewText").textContent = message();
+      $("previewNote").textContent = T.previewNote[lang];
+      $("previewClose").textContent = T.close[lang];
+      $("preview").style.display = "flex";
+    };
+  }
+}
+$("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; render(); };
+$("previewClose").onclick = () => { $("preview").style.display = "none"; };
+render();
+</script>
+</body>
+</html>
